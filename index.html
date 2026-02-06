@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💕 A Special Question</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --pink-soft: #FFE5EC;
+            --pink-medium: #FFB3C6;
+            --pink-deep: #FF8FAB;
+            --nude-light: #F5E6D3;
+            --nude-medium: #E8D4C0;
+            --rose-gold: #D4A5A5;
+            --text-dark: #5C3A3A;
+            --white: #FFFBF7;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, var(--pink-soft) 0%, var(--nude-light) 50%, var(--pink-medium) 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating hearts background */
+        .heart-bg {
+            position: fixed;
+            top: -10%;
+            left: -10%;
+            width: 120%;
+            height: 120%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0.15;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-30px) rotate(5deg); }
+            50% { transform: translateY(-60px) rotate(-5deg); }
+            75% { transform: translateY(-30px) rotate(3deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 60px 40px;
+            background: rgba(255, 251, 247, 0.95);
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(212, 165, 165, 0.3);
+            max-width: 600px;
+            width: 90%;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.8em;
+            color: var(--pink-deep);
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(255, 143, 171, 0.2);
+        }
+
+        .question {
+            font-size: 1.8em;
+            color: var(--text-dark);
+            margin-bottom: 50px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .emoji-heart {
+            font-size: 4em;
+            animation: heartbeat 1.5s infinite;
+            display: block;
+            margin: 20px 0;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            10%, 30% { transform: scale(1.1); }
+            20%, 40% { transform: scale(1); }
+        }
+
+        .button-container {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 40px;
+            position: relative;
+            min-height: 150px;
+        }
+
+        button {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.4em;
+            font-weight: 700;
+            padding: 20px 50px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            position: relative;
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, var(--pink-deep) 0%, var(--pink-medium) 100%);
+            color: white;
+            transform: scale(1);
+            z-index: 10;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 30px rgba(255, 143, 171, 0.5);
+        }
+
+        #yesBtn:active {
+            transform: scale(1.05);
+        }
+
+        #noBtn {
+            background: linear-gradient(135deg, var(--nude-medium) 0%, var(--rose-gold) 100%);
+            color: var(--text-dark);
+            position: absolute;
+            left: 50%;
+            transform: translateX(100px);
+            z-index: 5;
+        }
+
+        .attempt-counter {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: rgba(255, 143, 171, 0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        /* Game Screen Styles */
+        .game-container {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .game-title {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.2em;
+            color: var(--pink-deep);
+            margin-bottom: 20px;
+        }
+
+        .game-board {
+            background: rgba(255, 229, 236, 0.5);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .heart-catcher {
+            width: 100%;
+            height: 400px;
+            position: relative;
+            background: rgba(255, 251, 247, 0.6);
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: none;
+        }
+
+        .paddle {
+            position: absolute;
+            bottom: 10px;
+            width: 80px;
+            height: 15px;
+            background: linear-gradient(135deg, var(--pink-deep), var(--pink-medium));
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(255, 143, 171, 0.5);
+        }
+
+        .falling-heart {
+            position: absolute;
+            font-size: 30px;
+            cursor: default;
+            user-select: none;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        .falling-broken {
+            position: absolute;
+            font-size: 30px;
+            cursor: default;
+            user-select: none;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        .game-instructions {
+            margin: 20px 0;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Success Screen */
+        .success-screen {
+            display: none;
+            text-align: center;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .success-gif {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            margin: 30px auto;
+            display: block;
+            box-shadow: 0 10px 40px rgba(212, 165, 165, 0.4);
+        }
+
+        .celebration {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: bounce 0.6s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .message {
+            font-size: 1.5em;
+            color: var(--text-dark);
+            font-weight: 600;
+            line-height: 1.6;
+            margin: 20px 0;
+        }
+
+        .sparkle {
+            display: inline-block;
+            animation: sparkle 1.5s infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating hearts background -->
+    <div class="heart-bg" id="heartBg"></div>
+
+    <!-- Initial Question Screen -->
+    <div class="container" id="questionScreen">
+        <div class="attempt-counter" id="attemptCounter">Attempts: 0/10</div>
+        
+        <h1>💝 A Special Question 💝</h1>
+        
+        <span class="emoji-heart">💕</span>
+        
+        <p class="question">Will you be my Valentine?</p>
+        
+        <div class="button-container" id="buttonContainer">
+            <button id="yesBtn">Yes! 💖</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div class="container game-container" id="gameScreen">
+        <h2 class="game-title">💕 Catch the Hearts! 💕</h2>
+        
+        <div class="game-instructions">
+            <strong>Instructions:</strong> Move your mouse to catch the falling hearts 💖 
+            <br>Avoid the broken hearts 💔 | Get 20 hearts to win!
+        </div>
+        
+        <div class="game-board">
+            <div class="score-board">
+                <div>Hearts: <span id="heartsCollected">0</span>/20</div>
+                <div>Time: <span id="gameTime">0</span>s</div>
+            </div>
+            <div class="heart-catcher" id="heartCatcher">
+                <div class="paddle" id="paddle"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Screen -->
+    <div class="container success-screen" id="successScreen">
+        <div class="celebration">🎉✨💖✨🎉</div>
+        
+        <h1>Well Done!</h1>
+        
+        <img src="bb.gif"
+             alt="Celebration - Let's Go!" 
+             class="success-gif"
+             onerror="this.src='https://media1.tenor.com/m/mIkVG6s3hC4AAAAC/wolf-of-wall-street-lets-goo.gif'">
+        
+        <p class="message">
+            <span class="sparkle">✨</span> 
+            You've made the absolute BEST choice! 
+            <span class="sparkle">✨</span>
+        </p>
+        
+        <p class="message" style="font-size: 1.2em; margin-top: 30px;">
+            Get Ready For Valentine's Day My Baby ! 💝
+        </p>
+    </div>
+
+    <script>
+        // Create floating hearts background
+        const heartBg = document.getElementById('heartBg');
+        for (let i = 0; i < 20; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.textContent = '💕';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.top = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 5 + 's';
+            heart.style.animationDuration = (10 + Math.random() * 10) + 's';
+            heartBg.appendChild(heart);
+        }
+
+        // Phase 1: Dodging No Button
+        let attempts = 0;
+        const maxAttempts = 10;
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const attemptCounter = document.getElementById('attemptCounter');
+        const questionScreen = document.getElementById('questionScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const successScreen = document.getElementById('successScreen');
+        const buttonContainer = document.getElementById('buttonContainer');
+
+        // Make No button dodge on hover and click
+        function dodgeNoButton() {
+            if (attempts < maxAttempts) {
+                attempts++;
+                attemptCounter.textContent = `Attempts: ${attempts}/10`;
+                
+                // Random position - make it jump away
+                const containerRect = buttonContainer.getBoundingClientRect();
+                const randomX = (Math.random() - 0.5) * 250;
+                const randomY = (Math.random() - 0.5) * 100;
+                
+                noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+                
+                // Grow Yes button with each attempt
+                const scale = 1 + (attempts * 0.1);
+                yesBtn.style.transform = `scale(${scale})`;
+                
+                // Add a little shake effect
+                noBtn.style.transition = 'all 0.1s ease';
+                setTimeout(() => {
+                    noBtn.style.transition = 'all 0.3s ease';
+                }, 100);
+            }
+        }
+
+        noBtn.addEventListener('mouseenter', dodgeNoButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            dodgeNoButton();
+        });
+
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            dodgeNoButton();
+        });
+
+        // Yes button - Start game
+        yesBtn.addEventListener('click', () => {
+            questionScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            startGame();
+        });
+
+        // Phase 2: Heart Catching Game
+        let heartsCollected = 0;
+        let gameTime = 0;
+        let gameInterval;
+        let heartInterval;
+        let gameActive = false;
+        let animationFrameId;
+        let fallingHearts = [];
+
+        const paddle = document.getElementById('paddle');
+        const heartCatcher = document.getElementById('heartCatcher');
+        const heartsCollectedDisplay = document.getElementById('heartsCollected');
+        const gameTimeDisplay = document.getElementById('gameTime');
+
+        // Paddle movement - smoother tracking
+        let paddleX = 0;
+        heartCatcher.addEventListener('mousemove', (e) => {
+            const rect = heartCatcher.getBoundingClientRect();
+            paddleX = e.clientX - rect.left - (paddle.offsetWidth / 2);
+            paddleX = Math.max(0, Math.min(paddleX, rect.width - paddle.offsetWidth));
+        });
+
+        // Animation loop for smooth movement
+        function updateGame() {
+            if (!gameActive) return;
+            
+            // Update paddle position smoothly
+            paddle.style.left = paddleX + 'px';
+            
+            // Update falling hearts
+            const containerHeight = heartCatcher.offsetHeight;
+            const paddleRect = paddle.getBoundingClientRect();
+            const containerRect = heartCatcher.getBoundingClientRect();
+            
+            fallingHearts = fallingHearts.filter(heartData => {
+                const { element, speed, isBroken, startTime } = heartData;
+                const elapsed = (Date.now() - startTime) / 1000;
+                const newTop = elapsed * speed;
+                
+                element.style.top = newTop + 'px';
+                
+                const heartRect = element.getBoundingClientRect();
+                
+                // Check collision with paddle
+                if (heartRect.bottom >= paddleRect.top - 5 &&
+                    heartRect.top <= paddleRect.bottom &&
+                    heartRect.left < paddleRect.right - 5 &&
+                    heartRect.right > paddleRect.left + 5) {
+                    
+                    element.remove();
+                    
+                    if (!isBroken) {
+                        heartsCollected++;
+                        heartsCollectedDisplay.textContent = heartsCollected;
+                        
+                        // Particle effect
+                        createParticles(heartRect.left - containerRect.left, heartRect.top - containerRect.top);
+                        
+                        if (heartsCollected >= 20) {
+                            winGame();
+                        }
+                    } else {
+                        // Broken heart penalty
+                        heartsCollected = Math.max(0, heartsCollected - 2);
+                        heartsCollectedDisplay.textContent = heartsCollected;
+                        
+                        // Negative particle effect
+                        createNegativeParticles(heartRect.left - containerRect.left, heartRect.top - containerRect.top);
+                    }
+                    
+                    return false;
+                }
+                
+                // Remove if off screen
+                if (newTop > containerHeight) {
+                    element.remove();
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            animationFrameId = requestAnimationFrame(updateGame);
+        }
+
+        function createParticles(x, y) {
+            for (let i = 0; i < 8; i++) {
+                const particle = document.createElement('div');
+                particle.textContent = '✨';
+                particle.style.position = 'absolute';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.fontSize = '20px';
+                particle.style.pointerEvents = 'none';
+                particle.style.transition = 'all 0.6s ease-out';
+                heartCatcher.appendChild(particle);
+                
+                setTimeout(() => {
+                    const angle = (Math.PI * 2 * i) / 8;
+                    const distance = 40;
+                    particle.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px)`;
+                    particle.style.opacity = '0';
+                }, 10);
+                
+                setTimeout(() => particle.remove(), 600);
+            }
+        }
+
+        function createNegativeParticles(x, y) {
+            for (let i = 0; i < 5; i++) {
+                const particle = document.createElement('div');
+                particle.textContent = '💥';
+                particle.style.position = 'absolute';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.fontSize = '25px';
+                particle.style.pointerEvents = 'none';
+                particle.style.transition = 'all 0.4s ease-out';
+                heartCatcher.appendChild(particle);
+                
+                setTimeout(() => {
+                    particle.style.transform = `translate(${(Math.random() - 0.5) * 60}px, ${(Math.random() - 0.5) * 60}px)`;
+                    particle.style.opacity = '0';
+                }, 10);
+                
+                setTimeout(() => particle.remove(), 400);
+            }
+        }
+
+        function createFallingHeart() {
+            if (!gameActive) return;
+            
+            const isBroken = Math.random() < 0.25; // 25% chance of broken heart
+            const heart = document.createElement('div');
+            heart.className = isBroken ? 'falling-broken' : 'falling-heart';
+            heart.textContent = isBroken ? '💔' : '💖';
+            
+            const containerWidth = heartCatcher.offsetWidth;
+            heart.style.left = Math.random() * (containerWidth - 40) + 'px';
+            heart.style.top = '-40px';
+            
+            heartCatcher.appendChild(heart);
+            
+            const speed = 100 + Math.random() * 80; // pixels per second
+            
+            fallingHearts.push({
+                element: heart,
+                speed: speed,
+                isBroken: isBroken,
+                startTime: Date.now()
+            });
+        }
+
+        function startGame() {
+            gameActive = true;
+            heartsCollected = 0;
+            gameTime = 0;
+            fallingHearts = [];
+            
+            heartsCollectedDisplay.textContent = '0';
+            gameTimeDisplay.textContent = '0';
+            
+            // Center paddle
+            paddleX = (heartCatcher.offsetWidth - paddle.offsetWidth) / 2;
+            paddle.style.left = paddleX + 'px';
+            
+            // Timer
+            gameInterval = setInterval(() => {
+                gameTime++;
+                gameTimeDisplay.textContent = gameTime;
+            }, 1000);
+            
+            // Spawn hearts more frequently
+            heartInterval = setInterval(createFallingHeart, 700);
+            
+            // Start animation loop
+            updateGame();
+        }
+
+        function winGame() {
+            gameActive = false;
+            clearInterval(gameInterval);
+            clearInterval(heartInterval);
+            cancelAnimationFrame(animationFrameId);
+            
+            // Clear remaining hearts
+            fallingHearts.forEach(heartData => heartData.element.remove());
+            fallingHearts = [];
+            
+            // Show success screen
+            setTimeout(() => {
+                gameScreen.style.display = 'none';
+                successScreen.style.display = 'block';
+            }, 500);
+        }
+    </script>
+</body>
+</html>
